@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gastos Tenpo — Mayo–Junio 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1c1c1e;min-height:100vh;}
+
+/* ── NAV ── */
+.navbar{background:linear-gradient(135deg,#1c1c3a 0%,#0a2d6e 60%,#1a5276 100%);color:white;padding:0 24px;}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:32px;}
+.nav-brand{padding:18px 0;flex-shrink:0;}
+.nav-brand h1{font-size:18px;font-weight:700;letter-spacing:-0.3px;}
+.nav-brand p{font-size:11px;opacity:0.65;margin-top:2px;}
+.nav-tabs{display:flex;gap:4px;margin-left:auto;}
+.nav-tab{padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,0.7);transition:all 0.15s;border:none;background:transparent;}
+.nav-tab:hover{background:rgba(255,255,255,0.12);color:white;}
+.nav-tab.active{background:rgba(255,255,255,0.18);color:white;}
+
+/* ── LAYOUT ── */
+.container{max-width:1200px;margin:0 auto;padding:24px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── SUMMARY BANNER ── */
+.summary-banner{background:linear-gradient(135deg,#0a2d6e,#1a5276);color:white;border-radius:16px;padding:24px 28px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:24px;box-shadow:0 4px 20px rgba(10,45,110,0.25);}
+.banner-total-label{font-size:12px;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.banner-total-val{font-size:42px;font-weight:700;letter-spacing:-1.5px;}
+.banner-sub{font-size:12px;opacity:0.6;margin-top:6px;}
+.banner-stats{display:flex;gap:24px;}
+.banner-stat{text-align:center;}
+.banner-stat-label{font-size:11px;opacity:0.65;margin-bottom:4px;}
+.banner-stat-val{font-size:20px;font-weight:700;}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.kpi-card{background:white;border-radius:14px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+.kpi-icon{font-size:28px;margin-bottom:8px;}
+.kpi-label{font-size:11px;color:#6e6e73;font-weight:500;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:4px;}
+.kpi-val{font-size:22px;font-weight:700;}
+.kpi-sub{font-size:11px;color:#8e8e93;margin-top:4px;}
+
+/* ── CHARTS ROW ── */
+.charts-row{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:24px;}
+.card{background:white;border-radius:14px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+.card-title{font-size:13px;font-weight:700;color:#1c1c1e;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:16px;}
+.donut-wrap{height:220px;position:relative;}
+.bar-wrap{height:220px;position:relative;cursor:pointer;}
+.bar-tip{font-size:11px;color:#8e8e93;text-align:center;margin-top:8px;}
+
+/* ── LEGEND ── */
+.leg-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px;}
+.leg-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.leg-name{flex:1;color:#3c3c43;}
+.leg-val{font-weight:600;font-size:11px;}
+
+/* ── DAY PANEL ── */
+.day-panel{display:none;margin-top:16px;border-top:1px solid #f0f0f0;padding-top:16px;}
+.day-panel.show{display:block;}
+.day-panel-header{display:flex;justify-content:space-between;margin-bottom:12px;}
+.day-panel-date{font-size:14px;font-weight:700;}
+.day-panel-total{font-size:14px;font-weight:700;color:#0a2d6e;}
+.day-items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+.day-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f8f9fa;border-radius:10px;}
+.day-item-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.day-item-info{flex:1;min-width:0;}
+.day-item-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.day-item-cat{font-size:11px;color:#8e8e93;}
+.day-item-amt{font-size:13px;font-weight:700;flex-shrink:0;}
+
+/* ── GASTOS PAGE ── */
+.gastos-toolbar{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.search-box{flex:1;min-width:200px;background:white;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+.search-box input{border:none;outline:none;font-size:14px;color:#1c1c1e;flex:1;background:transparent;font-family:inherit;}
+.cat-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.cat-pill{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:1.5px solid transparent;transition:all 0.15s;}
+.cat-pill-all{background:#1c1c1e;color:white;}
+.cat-pill.active{box-shadow:0 0 0 2px #1c1c1e;}
+.tx-table-wrap{background:white;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+table{width:100%;border-collapse:collapse;}
+thead th{background:#f8f9fa;padding:11px 16px;text-align:left;font-size:11px;font-weight:600;color:#6e6e73;text-transform:uppercase;letter-spacing:0.4px;position:sticky;top:0;}
+.tx-date-row td{padding:8px 16px 4px;font-size:11px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:0.4px;background:#fafafa;border-top:1px solid #f0f0f0;}
+.tx-row td{padding:11px 16px;border-bottom:1px solid #f5f5f5;vertical-align:middle;}
+.tx-row:last-child td{border-bottom:none;}
+.tx-row:hover{background:#fafafa;}
+.tx-icon-cell{display:flex;align-items:center;gap:10px;}
+.tx-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.tx-name{font-size:13px;font-weight:500;}
+.tx-cat-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;margin-top:3px;}
+.tx-date-cell{font-size:12px;color:#6e6e73;}
+.tx-amt-cell{font-size:14px;font-weight:700;text-align:right;}
+.empty-msg{text-align:center;color:#8e8e93;padding:48px;font-size:13px;}
+
+/* ── STATS PAGE ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.stat-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #f5f5f5;}
+.stat-row:last-child{border-bottom:none;}
+.stat-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.stat-label{flex:1;font-size:13px;}
+.stat-bar-wrap{width:120px;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;flex-shrink:0;}
+.stat-bar-fill{height:100%;border-radius:3px;}
+.stat-right{text-align:right;flex-shrink:0;min-width:90px;}
+.stat-amt{font-size:14px;font-weight:700;}
+.stat-pct{font-size:10px;color:#8e8e93;}
+
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .charts-row{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr;}
+  .banner-stats{display:none;}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .container{padding:16px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <h1>&#128179; Gastos Tenpo</h1>
+      <p>Ciclo 20 May &rarr; 20 Jun 2026</p>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-home" onclick="switchTab('home')">&#127968; Resumen</button>
+      <button class="nav-tab" id="tab-gastos" onclick="switchTab('gastos')">&#128203; Gastos</button>
+      <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')">&#128200; Estad&iacute;sticas</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="summary-banner">
+      <div>
+        <div class="banner-total-label">Total gastado este ciclo</div>
+        <div class="banner-total-val" id="hTotal"></div>
+        <div class="banner-sub">Ciclo 20 Mayo &rarr; 20 Junio 2026 &bull; Pablo Saavedra</div>
+      </div>
+      <div class="banner-stats">
+        <div class="banner-stat">
+          <div class="banner-stat-label">Transacciones</div>
+          <div class="banner-stat-val" id="hTxN"></div>
+        </div>
+        <div class="banner-stat">
+          <div class="banner-stat-label">Promedio/d&iacute;a</div>
+          <div class="banner-stat-val" id="hAvg"></div>
+        </div>
+        <div class="banner-stat">
+          <div class="banner-stat-label">Rappi</div>
+          <div class="banner-stat-val" id="hRappi"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title">Distribuci&oacute;n por categor&iacute;a</div>
+        <div class="donut-wrap"><canvas id="donut"></canvas></div>
+        <div class="leg-grid" id="legGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Gasto diario</div>
+        <div class="bar-wrap"><canvas id="bar"></canvas></div>
+        <div class="bar-tip">&#128071; Haz clic en una barra para ver el detalle del d&iacute;a</div>
+        <div class="day-panel" id="dayPanel">
+          <div class="day-panel-header">
+            <div class="day-panel-date" id="dpDate"></div>
+            <div class="day-panel-total" id="dpTotal"></div>
+          </div>
+          <div class="day-items-grid" id="dpItems"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GASTOS -->
+  <div class="page" id="page-gastos">
+    <div class="gastos-toolbar">
+      <div class="search-box">
+        <span>&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Buscar comercio..." oninput="renderTxList()">
+      </div>
+    </div>
+    <div class="cat-pills" id="catPills" style="margin-bottom:16px;"></div>
+    <div class="tx-table-wrap">
+      <table>
+        <thead><tr>
+          <th>Comercio</th>
+          <th>Categor&iacute;a</th>
+          <th>Fecha</th>
+          <th style="text-align:right">Monto</th>
+        </tr></thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="page" id="page-stats">
+    <div class="stats-grid">
+      <div class="card">
+        <div class="card-title">Gasto por categor&iacute;a</div>
+        <div id="statList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top comercios</div>
+        <div id="topMerchants"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var CATS = {
+    "Rappi":             {e:"🛵", c:"#FF5733"},
+    "Servicios basicos": {e:"🏠", c:"#4ECDC4"},
+    "Tramites":          {e:"🏛", c:"#C0392B"},
+    "Restaurantes":      {e:"🍽", c:"#F39C12"},
+    "Software Digital":  {e:"💻", c:"#7B4FFF"},
+    "Entretenimiento":   {e:"🎉", c:"#FFA500"},
+    "Seguros":           {e:"🛡", c:"#2980B9"},
+    "Salud":             {e:"💊", c:"#45B7D1"},
+    "Supermercado":      {e:"🛒", c:"#27AE60"},
+    "Ropa Tiendas":      {e:"👕", c:"#9B59B6"},
+    "Transporte":        {e:"🚗", c:"#5DB075"},
+    "Delivery":          {e:"🍔", c:"#FF6B6B"},
+    "Otros":             {e:"❓",        c:"#BDC3C7"}
+  };
+  var LABELS = {
+    "Rappi":"Rappi","Servicios basicos":"Servicios básicos","Tramites":"Trámites",
+    "Restaurantes":"Restaurantes","Software Digital":"Software/Digital","Entretenimiento":"Entretenimiento",
+    "Seguros":"Seguros","Salud":"Salud","Supermercado":"Supermercado","Ropa Tiendas":"Ropa/Tiendas",
+    "Transporte":"Transporte","Delivery":"Delivery","Otros":"Otros"
+  };
+  var TX = [
+    {d:"2026-05-20",m:"MP *PAYQUBIT",a:5000,k:"Software Digital"},
+    {d:"2026-05-20",m:"FARMALOOP",a:22990,k:"Salud"},
+    {d:"2026-05-20",m:"KIOS CLUB",a:3990,k:"Entretenimiento"},
+    {d:"2026-05-21",m:"WHOP*SUNIX ENTERPRISE (USA)",a:91259,k:"Software Digital"},
+    {d:"2026-05-21",m:"NIU EXPRESS ALTO LAS CONDES",a:13500,k:"Restaurantes"},
+    {d:"2026-05-21",m:"DL RAPPI CHILE",a:11450,k:"Rappi"},
+    {d:"2026-05-22",m:"MOVIRED WB",a:5000,k:"Otros"},
+    {d:"2026-05-22",m:"DL RAPPI CHILE",a:14120,k:"Rappi"},
+    {d:"2026-05-23",m:"MP *ESTACIONAMIENTOPA",a:2150,k:"Transporte"},
+    {d:"2026-05-24",m:"MP *ESTACIONAMIENTOPA",a:1700,k:"Transporte"},
+    {d:"2026-05-25",m:"AVDA. PRINCIPE DE GALES",a:7909,k:"Otros"},
+    {d:"2026-05-27",m:"DL RAPPI CHILE",a:11560,k:"Rappi"},
+    {d:"2026-05-28",m:"MERCADOPAGO *DUNKIN",a:2880,k:"Delivery"},
+    {d:"2026-05-29",m:"AVDA. PRINCIPE DE GALES",a:7909,k:"Otros"},
+    {d:"2026-05-29",m:"CERRO COLORADO",a:5580,k:"Otros"},
+    {d:"2026-05-29",m:"DL RAPPI CHILE",a:16680,k:"Rappi"},
+    {d:"2026-05-29",m:"AHUM VITACURA",a:46732,k:"Restaurantes"},
+    {d:"2026-05-30",m:"DL RAPPI CHILE",a:9090,k:"Rappi"},
+    {d:"2026-05-31",m:"CHUCK E CHEESE",a:26990,k:"Entretenimiento"},
+    {d:"2026-06-01",m:"MP *PAYQUBIT",a:5000,k:"Software Digital"},
+    {d:"2026-06-01",m:"DL RAPPI CHILE",a:13550,k:"Rappi"},
+    {d:"2026-06-03",m:"AVDA. PRINCIPE DE GALES",a:7909,k:"Otros"},
+    {d:"2026-06-03",m:"NOTARIA LA REINA",a:6000,k:"Tramites"},
+    {d:"2026-06-03",m:"DL RAPPI CHILE",a:6780,k:"Rappi"},
+    {d:"2026-06-03",m:"DL RAPPI CHILE",a:65070,k:"Rappi"},
+    {d:"2026-06-03",m:"MERCADOPAGO *SATMULTI",a:2520,k:"Otros"},
+    {d:"2026-06-04",m:"MP *PAYQUBIT",a:10000,k:"Software Digital"},
+    {d:"2026-06-04",m:"DL RAPPI CHILE",a:23560,k:"Rappi"},
+    {d:"2026-06-04",m:"DL RAPPI CHILE",a:15340,k:"Rappi"},
+    {d:"2026-06-04",m:"DL RAPPI CHILE",a:1690,k:"Rappi"},
+    {d:"2026-06-05",m:"DL RAPPI CHILE",a:14430,k:"Rappi"},
+    {d:"2026-06-05",m:"CLINICA ALEMANA",a:21216,k:"Salud"},
+    {d:"2026-06-05",m:"SERVICIOS Y COMERCIAL",a:3780,k:"Otros"},
+    {d:"2026-06-05",m:"HIP LIDER BUENAVENTURA",a:25890,k:"Supermercado"},
+    {d:"2026-06-05",m:"HAPPYLAND ALTO CONDES",a:30000,k:"Entretenimiento"},
+    {d:"2026-06-06",m:"RED MOVILIDAD SANTIAGO",a:700,k:"Transporte"},
+    {d:"2026-06-06",m:"DL RAPPI CHILE",a:11340,k:"Rappi"},
+    {d:"2026-06-06",m:"DL RAPPI CHILE",a:9650,k:"Rappi"},
+    {d:"2026-06-07",m:"DL RAPPI CHILE",a:52850,k:"Rappi"},
+    {d:"2026-06-07",m:"CGE",a:41500,k:"Servicios basicos"},
+    {d:"2026-06-07",m:"VTR (cuenta 1)",a:42990,k:"Servicios basicos"},
+    {d:"2026-06-09",m:"MERCADOPAGO *FRENCHTE",a:10000,k:"Restaurantes"},
+    {d:"2026-06-09",m:"SB 714 SANTIAGO",a:51105,k:"Restaurantes"},
+    {d:"2026-06-10",m:"DL RAPPI CHILE",a:12130,k:"Rappi"},
+    {d:"2026-06-11",m:"MANUS AI (Singapur)",a:38078,k:"Software Digital"},
+    {d:"2026-06-11",m:"ONEPAY",a:50,k:"Otros"},
+    {d:"2026-06-11",m:"PAGO CUOTAS VIDA",a:30038,k:"Seguros"},
+    {d:"2026-06-11",m:"TGR SANTIAGO",a:290593,k:"Tramites"},
+    {d:"2026-06-11",m:"AVDA. PRINCIPE DE GALES",a:12738,k:"Otros"},
+    {d:"2026-06-12",m:"TIENDA GRANGE",a:20690,k:"Ropa Tiendas"},
+    {d:"2026-06-12",m:"MERCADOPAGO *DUNKIN",a:2880,k:"Delivery"},
+    {d:"2026-06-12",m:"MP *PAYQUBIT",a:10000,k:"Software Digital"},
+    {d:"2026-06-12",m:"THEA SANTIAGO",a:4580,k:"Otros"},
+    {d:"2026-06-12",m:"THEA SANTIAGO",a:1790,k:"Otros"},
+    {d:"2026-06-12",m:"VTR (cuenta 2)",a:56123,k:"Servicios basicos"},
+    {d:"2026-06-12",m:"AGUAS ANTOFAGASTA",a:6730,k:"Servicios basicos"},
+    {d:"2026-06-12",m:"METROGAS",a:24682,k:"Servicios basicos"},
+    {d:"2026-06-12",m:"CLARO MOVIL",a:21899,k:"Servicios basicos"},
+    {d:"2026-06-12",m:"ENEL",a:76562,k:"Servicios basicos"},
+    {d:"2026-06-14",m:"NUEVA CHINA PREMIUN LA",a:52950,k:"Restaurantes"},
+    {d:"2026-06-14",m:"NUEVA CHINA PREMIUN LA",a:6850,k:"Restaurantes"}
+  ];
+
+  function fmt(n){return '$'+Math.round(n).toLocaleString('es-CL');}
+  function fmtK(n){if(n>=1000000)return '$'+(n/1000000).toFixed(1)+'M';if(n>=1000)return '$'+Math.round(n/1000)+'k';return '$'+n;}
+  function pct(n,t){return (n/t*100).toFixed(1)+'%';}
+
+  var total=TX.reduce(function(s,t){return s+t.a;},0);
+  var bycat={};
+  TX.forEach(function(t){bycat[t.k]=(bycat[t.k]||0)+t.a;});
+  var sorted=Object.keys(bycat).sort(function(a,b){return bycat[b]-bycat[a];});
+  var byDay={};
+  TX.forEach(function(t){byDay[t.d]=(byDay[t.d]||0)+t.a;});
+  var days=Object.keys(byDay).sort();
+  var rappiTotal=bycat['Rappi']||0;
+
+  // Banner
+  document.getElementById('hTotal').textContent=fmt(total);
+  document.getElementById('hTxN').textContent=TX.length;
+  document.getElementById('hAvg').textContent=fmtK(Math.round(total/days.length));
+  document.getElementById('hRappi').textContent=fmtK(rappiTotal);
+
+  // KPI cards (top 4 categories)
+  var kpiHTML='';
+  sorted.slice(0,4).forEach(function(k){
+    var info=CATS[k]||{e:'',c:'#ccc'};
+    kpiHTML+='<div class="kpi-card"><div class="kpi-icon">'+info.e+'</div><div class="kpi-label">'+LABELS[k]+'</div><div class="kpi-val">'+fmtK(bycat[k])+'</div><div class="kpi-sub">'+pct(bycat[k],total)+' del total</div></div>';
+  });
+  document.getElementById('kpiGrid').innerHTML=kpiHTML;
+
+  // Donut
+  new Chart(document.getElementById('donut').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:sorted.map(function(k){return LABELS[k];}),datasets:[{data:sorted.map(function(k){return bycat[k];}),backgroundColor:sorted.map(function(k){return CATS[k]?CATS[k].c:'#ccc';}),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ' '+ctx.label+': '+fmt(ctx.raw);}}}}}
+  });
+
+  // Legend
+  var lgHTML='';
+  sorted.forEach(function(k){
+    var info=CATS[k]||{e:'',c:'#ccc'};
+    lgHTML+='<div class="leg-row"><div class="leg-dot" style="background:'+info.c+'"></div><span class="leg-name">'+info.e+' '+LABELS[k]+'</span><span class="leg-val" style="color:'+info.c+'">'+fmtK(bycat[k])+'</span></div>';
+  });
+  document.getElementById('legGrid').innerHTML=lgHTML;
+
+  // Bar chart
+  var barColors=days.map(function(d){var v=byDay[d];return v>200000?'#C0392B':v>100000?'#E74C3C':v>50000?'#F39C12':'#0a2d6e';});
+  var barChart=new Chart(document.getElementById('bar').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:days.map(function(d){var dt=new Date(d+'T12:00:00');return dt.toLocaleDateString('es-CL',{day:'numeric',month:'short'});}),
+      datasets:[{data:days.map(function(d){return byDay[d];}),backgroundColor:barColors.slice(),borderRadius:5,borderSkipped:false}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ' '+fmt(ctx.raw);}}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}},y:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},callback:function(v){return fmtK(v);}}}},
+      onClick:function(evt,elements){
+        if(!elements||!elements.length)return;
+        var idx=elements[0].index;
+        var day=days[idx];
+        var nc=barColors.map(function(c,i){return i===idx?c:c+'55';});
+        barChart.data.datasets[0].backgroundColor=nc;
+        barChart.update();
+        var dt=new Date(day+'T12:00:00');
+        var dl=dt.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+        var dtxs=TX.filter(function(t){return t.d===day;}).sort(function(a,b){return b.a-a.a;});
+        var dtot=dtxs.reduce(function(s,t){return s+t.a;},0);
+        document.getElementById('dpDate').textContent=dl.charAt(0).toUpperCase()+dl.slice(1);
+        document.getElementById('dpTotal').textContent=fmt(dtot);
+        var h=dtxs.map(function(t){
+          var info=CATS[t.k]||{e:'❓',c:'#ccc'};
+          return '<div class="day-item"><div class="day-item-icon" style="background:'+info.c+'22">'+info.e+'</div><div class="day-item-info"><div class="day-item-name">'+t.m+'</div><div class="day-item-cat">'+LABELS[t.k]+'</div></div><div class="day-item-amt">'+fmt(t.a)+'</div></div>';
+        }).join('');
+        document.getElementById('dpItems').innerHTML=h;
+        document.getElementById('dayPanel').classList.add('show');
+      }
+    }
+  });
+
+  // ── GASTOS PAGE ──
+  var activeCat='ALL';
+  var catPillsEl=document.getElementById('catPills');
+  var allPill=document.createElement('div');
+  allPill.className='cat-pill cat-pill-all active';
+  allPill.textContent='Todos';
+  allPill.onclick=function(){activeCat='ALL';updatePills();renderTxList();};
+  catPillsEl.appendChild(allPill);
+  sorted.forEach(function(k){
+    var info=CATS[k]||{e:'',c:'#ccc'};
+    var p=document.createElement('div');
+    p.className='cat-pill'; p.id='pill_'+k.replace(/ /g,'_');
+    p.innerHTML=info.e+' '+LABELS[k];
+    p.style.background=info.c+'22'; p.style.color=info.c; p.style.borderColor=info.c+'55';
+    p.onclick=function(){activeCat=k;updatePills();renderTxList();};
+    catPillsEl.appendChild(p);
+  });
+
+  function updatePills(){
+    document.querySelectorAll('.cat-pill').forEach(function(p){p.classList.remove('active');});
+    if(activeCat==='ALL') allPill.classList.add('active');
+    else{var el=document.getElementById('pill_'+activeCat.replace(/ /g,'_'));if(el)el.classList.add('active');}
+  }
+
+  window.renderTxList=function(){
+    var q=(document.getElementById('searchInput').value||'').toLowerCase();
+    var f=TX.filter(function(t){
+      return (activeCat==='ALL'||t.k===activeCat)&&(!q||t.m.toLowerCase().indexOf(q)>=0);
+    }).sort(function(a,b){return b.d.localeCompare(a.d)||b.a-a.a;});
+
+    if(!f.length){document.getElementById('txBody').innerHTML='<tr><td colspan="4" class="empty-msg">Sin resultados</td></tr>';return;}
+
+    var html='';
+    var lastDay='';
+    f.forEach(function(t){
+      if(t.d!==lastDay){
+        var dt=new Date(t.d+'T12:00:00');
+        var dl=dt.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+        html+='<tr class="tx-date-row"><td colspan="4">'+dl.charAt(0).toUpperCase()+dl.slice(1)+'</td></tr>';
+        lastDay=t.d;
+      }
+      var info=CATS[t.k]||{e:'❓',c:'#ccc'};
+      html+='<tr class="tx-row">';
+      html+='<td><div class="tx-icon-cell"><div class="tx-icon" style="background:'+info.c+'22">'+info.e+'</div><div class="tx-name">'+t.m+'</div></div></td>';
+      html+='<td><span class="tx-cat-badge" style="background:'+info.c+'18;color:'+info.c+'">'+LABELS[t.k]+'</span></td>';
+      html+='<td class="tx-date-cell">'+new Date(t.d+'T12:00:00').toLocaleDateString('es-CL',{day:'numeric',month:'short'})+'</td>';
+      html+='<td class="tx-amt-cell">'+fmt(t.a)+'</td>';
+      html+='</tr>';
+    });
+    document.getElementById('txBody').innerHTML=html;
+  };
+  renderTxList();
+
+  // ── STATS PAGE ──
+  var statsHTML='';
+  sorted.forEach(function(k){
+    var info=CATS[k]||{e:'',c:'#ccc'};
+    var n=TX.filter(function(t){return t.k===k;}).length;
+    var p=bycat[k]/total;
+    statsHTML+='<div class="stat-row"><div class="stat-dot" style="background:'+info.c+'"></div><div class="stat-label">'+info.e+' '+LABELS[k]+'</div><div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:'+Math.round(p*100)+'%;background:'+info.c+'"></div></div><div class="stat-right"><div class="stat-amt">'+fmt(bycat[k])+'</div><div class="stat-pct">'+pct(bycat[k],total)+' · '+n+' tx</div></div></div>';
+  });
+  document.getElementById('statList').innerHTML=statsHTML;
+
+  // Top merchants
+  var byMerch={};
+  TX.forEach(function(t){byMerch[t.m]=(byMerch[t.m]||0)+t.a;});
+  var topM=Object.keys(byMerch).sort(function(a,b){return byMerch[b]-byMerch[a];}).slice(0,10);
+  var topHTML='';
+  topM.forEach(function(m,i){
+    var pct2=(byMerch[m]/total*100).toFixed(1)+'%';
+    topHTML+='<div class="stat-row"><div style="width:22px;font-size:12px;font-weight:700;color:#8e8e93;flex-shrink:0">'+(i+1)+'</div><div class="stat-label" style="font-size:12px">'+m+'</div><div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:'+Math.round(byMerch[m]/total*100)+'%;background:#0a2d6e"></div></div><div class="stat-right"><div class="stat-amt">'+fmt(byMerch[m])+'</div><div class="stat-pct">'+pct2+'</div></div></div>';
+  });
+  document.getElementById('topMerchants').innerHTML=topHTML;
+
+  // ── TAB SWITCHING ──
+  window.switchTab=function(tab){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+    document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+    document.getElementById('page-'+tab).classList.add('active');
+    document.getElementById('tab-'+tab).classList.add('active');
+  };
+});
+</script>
+</body>
+</html>
