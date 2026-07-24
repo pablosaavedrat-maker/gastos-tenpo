@@ -10,14 +10,14 @@
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1c1c1e;font-size:14px;}
 .navbar{background:linear-gradient(135deg,#1c1c3a,#0a2d6e);color:white;padding:16px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .navbar h1{font-size:18px;font-weight:700;flex:1;min-width:180px;}
-select{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:white;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;}
-select option{background:#1c1c3a;}
+.period-badge{background:rgba(255,255,255,0.18);border-radius:20px;padding:5px 14px;font-size:12px;opacity:.9;white-space:nowrap;}
 .btn{background:rgba(255,255,255,0.18);border:none;color:white;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit;transition:background .2s;}
 .btn:hover{background:rgba(255,255,255,0.3);}
 .last-upd{font-size:11px;opacity:.65;flex-basis:100%;}
 .tabs{display:flex;background:white;border-bottom:2px solid #e8e8ed;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.06);}
 .tab{flex:1;text-align:center;padding:13px 8px;font-size:13px;font-weight:500;cursor:pointer;color:#8e8e93;border-bottom:2px solid transparent;transition:all .2s;}
 .tab.active{color:#0a2d6e;border-bottom-color:#0a2d6e;}
+.tab.active.nf-tab{color:#b45309;border-bottom-color:#b45309;}
 .tab:hover:not(.active){color:#3a3a3c;background:#f9f9fb;}
 .container{max-width:1200px;margin:0 auto;padding:20px 16px;}
 .loading,.error-box{text-align:center;padding:60px 20px;}
@@ -33,6 +33,7 @@ select option{background:#1c1c3a;}
 .bstat{flex:1;min-width:100px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;}
 .bstat-l{font-size:11px;opacity:.65;margin-bottom:3px;}
 .bstat-v{font-size:16px;font-weight:700;}
+.banner-nf{background:linear-gradient(135deg,#92400e,#b45309);color:white;border-radius:16px;padding:20px 24px;margin-bottom:20px;}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
 .kpi{background:white;border-radius:14px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-left:4px solid var(--c);}
 .kpi-icon{font-size:22px;margin-bottom:6px;}
@@ -79,22 +80,24 @@ select option{background:#1c1c3a;}
 .sright{text-align:right;min-width:80px;flex-shrink:0;}
 .samt{font-size:13px;font-weight:700;}
 .spct{font-size:11px;color:#8e8e93;}
+.nf-total-pill{display:inline-block;background:rgba(255,255,255,.15);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-left:8px;}
 .ts{text-align:center;font-size:11px;color:#aaa;padding:10px;margin-top:4px;}
-.config-box{background:#fff3cd;border:1px solid #ffc107;border-radius:12px;padding:16px 20px;margin-bottom:20px;}
-.config-box h3{font-size:14px;color:#856404;margin-bottom:6px;}
-.config-box p{font-size:12px;color:#856404;line-height:1.6;}
-.config-box code{background:rgba(0,0,0,.08);padding:2px 7px;border-radius:4px;font-size:11px;}
 @media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.charts-row{grid-template-columns:1fr;}.stats-grid{grid-template-columns:1fr;}}
 @media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr;}.container{padding:14px 10px;}.banner-total{font-size:28px;}}
 </style>
 </head>
 <body>
+
 <script>
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIIdp9gAmBMMGFqWURi-9dBR7DilmalfGMlMzd1UNrfpVIW0V-VxLVslDXkAUrAivX0w/exec';
+var PERIOD_START = '2026/06/23';
+var PERIOD_END   = '2026/07/20';
+var NF_START = '2026/07/21';
 </script>
+
 <div class="navbar">
   <h1>&#128179; Gastos Tenpo</h1>
-  <select id="cycleSelect" onchange="loadData()"></select>
+  <span class="period-badge">23 Jun → 20 Jul 2026</span>
   <button class="btn" onclick="loadData()">&#8635; Actualizar</button>
   <div class="last-upd" id="lastUpd"></div>
 </div>
@@ -102,13 +105,36 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIIdp9gAmBMMGFqWURi-9
   <div class="tab active" id="tab-resumen" onclick="switchTab('resumen')">Resumen</div>
   <div class="tab" id="tab-gastos" onclick="switchTab('gastos')">Gastos</div>
   <div class="tab" id="tab-stats" onclick="switchTab('stats')">Estadísticas</div>
+  <div class="tab nf-tab" id="tab-nf" onclick="switchTab('nf')">Movimientos NF</div>
 </div>
+
 <div class="container" id="main">
   <div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando datos...</p></div>
 </div>
+
 <script>
-var CATS={"Rappi":{e:"🛵",c:"#FF5733"},"Servicios basicos":{e:"🏠",c:"#4ECDC4"},"Tramites":{e:"🏛",c:"#C0392B"},"Restaurantes":{e:"🍽",c:"#F39C12"},"Software Digital":{e:"💻",c:"#7B4FFF"},"Entretenimiento":{e:"🎉",c:"#FFA500"},"Seguros":{e:"🛡",c:"#2980B9"},"Salud":{e:"💊",c:"#45B7D1"},"Supermercado":{e:"🛒",c:"#27AE60"},"Ropa Tiendas":{e:"👕",c:"#9B59B6"},"Transporte":{e:"🚗",c:"#5DB075"},"Delivery":{e:"🍔",c:"#FF6B6B"},"Otros":{e:"❓",c:"#BDC3C7"}};
-var LABELS={"Rappi":"Rappi","Servicios basicos":"Servicios básicos","Tramites":"Trámites","Restaurantes":"Restaurantes","Software Digital":"Software/Digital","Entretenimiento":"Entretenimiento","Seguros":"Seguros","Salud":"Salud","Supermercado":"Supermercado","Ropa Tiendas":"Ropa/Tiendas","Transporte":"Transporte","Delivery":"Delivery","Otros":"Otros"};
+var CATS={
+  "Rappi":{e:"🛵",c:"#FF5733"},
+  "Servicios basicos":{e:"🏠",c:"#4ECDC4"},
+  "Tramites":{e:"🏛",c:"#C0392B"},
+  "Restaurantes":{e:"🍽",c:"#F39C12"},
+  "Software Digital":{e:"💻",c:"#7B4FFF"},
+  "Entretenimiento":{e:"🎉",c:"#FFA500"},
+  "Seguros":{e:"🛡",c:"#2980B9"},
+  "Salud":{e:"💊",c:"#45B7D1"},
+  "Supermercado":{e:"🛒",c:"#27AE60"},
+  "Ropa Tiendas":{e:"👕",c:"#9B59B6"},
+  "Transporte":{e:"🚗",c:"#5DB075"},
+  "Delivery":{e:"🍔",c:"#FF6B6B"},
+  "Otros":{e:"❓",c:"#BDC3C7"}
+};
+var LABELS={
+  "Rappi":"Rappi","Servicios basicos":"Servicios básicos","Tramites":"Trámites",
+  "Restaurantes":"Restaurantes","Software Digital":"Software/Digital",
+  "Entretenimiento":"Entretenimiento","Seguros":"Seguros","Salud":"Salud",
+  "Supermercado":"Supermercado","Ropa Tiendas":"Ropa/Tiendas",
+  "Transporte":"Transporte","Delivery":"Delivery","Otros":"Otros"
+};
 var RULES=[
   [/\brappi\b/i,"Rappi"],
   [/enel|cge|\bvtr\b|metrogas|aguas\s|claro\s?m|entel|movistar|red\s?movilidad/i,"Servicios basicos"],
@@ -127,69 +153,63 @@ function cat(m){for(var i=0;i<RULES.length;i++){if(RULES[i][0].test(m))return RU
 function fmt(n){return'$'+Math.round(n).toLocaleString('es-CL');}
 function fmtK(n){if(n>=1e6)return'$'+(n/1e6).toFixed(1)+'M';if(n>=1e3)return'$'+Math.round(n/1e3)+'k';return fmt(n);}
 function pct(n,t){return(n/t*100).toFixed(1)+'%';}
-function getCycles(){
-  var today=new Date(),cy=[];
-  for(var i=0;i<6;i++){
-    var ey=today.getFullYear(),em=today.getMonth()-i;
-    while(em<0){em+=12;ey--;}
-    var end=new Date(ey,em,20),sy=ey,sm=em-1;
-    if(sm<0){sm+=12;sy--;}
-    var start=new Date(sy,sm,20);
-    cy.push({label:start.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+' → '+end.toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}),start:start,end:end});
-  }
-  return cy;
-}
-function gfmt(d){return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');}
-var cycles=getCycles(),curTab='resumen',curTX=[],dChart=null,bChart=null;
-(function(){
-  var sel=document.getElementById('cycleSelect');
-  cycles.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c.label;sel.appendChild(o);});
-})();
+function todayStr(){var d=new Date();return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');}
+var curTab='resumen',curTX=[],nfTX=[],nfLoaded=false,dChart=null,bChart=null;
 window.switchTab=function(t){
   curTab=t;
-  ['resumen','gastos','stats'].forEach(function(x){document.getElementById('tab-'+x).classList.toggle('active',x===t);});
-  renderContent(curTX);
+  ['resumen','gastos','stats','nf'].forEach(function(x){var el=document.getElementById('tab-'+x);if(el)el.classList.toggle('active',x===t);});
+  if(t==='nf'){if(!nfLoaded)loadNF();else renderNF(nfTX);}else{renderContent(curTX);}
 };
 window.loadData=async function(){
-  var idx=parseInt(document.getElementById('cycleSelect').value)||0;
-  var cycle=cycles[idx],start=gfmt(cycle.start);
-  var end=gfmt(new Date(Math.min(cycle.end.getTime(),Date.now())+86400000));
-  document.getElementById('main').innerHTML='<div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando datos desde Gmail...</p></div>';
+  document.getElementById('main').innerHTML='<div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando datos 23 Jun → 20 Jul...</p></div>';
   try{
-    var url=SCRIPT_URL+'?start='+start+'&end='+end;
-    var resp=await fetch(url);
-    if(!resp.ok) throw new Error('HTTP '+resp.status);
-    var data=await resp.json();
-    if(!data.ok) throw new Error(data.error||'Error del servidor');
+    var url=SCRIPT_URL+'?start='+PERIOD_START+'&end='+PERIOD_END;
+    var resp=await fetch(url);if(!resp.ok)throw new Error('HTTP '+resp.status);
+    var data=await resp.json();if(!data.ok)throw new Error(data.error||'Error del servidor');
     var txs=data.transactions||[];
     txs=txs.map(function(t){return{d:t.date,m:t.merchant,a:t.amount,k:cat(t.merchant)};});
     txs.sort(function(a,b){return b.d.localeCompare(a.d)||b.a-a.a;});
     curTX=txs;
+    if(curTab!=='nf')renderContent(txs);
     var now=new Date().toLocaleString('es-CL',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
     document.getElementById('lastUpd').textContent='Actualizado: '+now;
-    renderContent(txs);
+    nfLoaded=false;if(curTab==='nf')loadNF();
   }catch(err){
-    document.getElementById('main').innerHTML='<div class="error-box"><h3>Error al cargar datos</h3><p>'+err.message+'<br><br>Verifica que el Apps Script esté desplegado y la URL sea correcta.</p><br><button class="btn" style="background:#c0392b;padding:8px 16px" onclick="loadData()">Reintentar</button></div>';
+    document.getElementById('main').innerHTML='<div class="error-box"><h3>Error al cargar datos</h3><p>'+err.message+'</p><br><button class="btn" style="background:#c0392b;padding:8px 16px" onclick="loadData()">Reintentar</button></div>';
+  }
+};
+window.loadNF=async function(){
+  document.getElementById('main').innerHTML='<div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando movimientos NF...</p></div>';
+  try{
+    var url=SCRIPT_URL+'?start='+NF_START+'&end='+todayStr();
+    var resp=await fetch(url);if(!resp.ok)throw new Error('HTTP '+resp.status);
+    var data=await resp.json();if(!data.ok)throw new Error(data.error||'Error del servidor');
+    var txs=data.transactions||[];
+    txs=txs.map(function(t){return{d:t.date,m:t.merchant,a:t.amount,k:cat(t.merchant)};});
+    txs.sort(function(a,b){return b.d.localeCompare(a.d)||b.a-a.a;});
+    nfTX=txs;nfLoaded=true;renderNF(txs);
+  }catch(err){
+    document.getElementById('main').innerHTML='<div class="error-box"><h3>Error Movimientos NF</h3><p>'+err.message+'</p><br><button class="btn" style="background:#c0392b;padding:8px 16px" onclick="loadNF()">Reintentar</button></div>';
   }
 };
 function renderContent(txs){
   var main=document.getElementById('main');
-  if(!txs||txs.length===0){main.innerHTML='<div style="text-align:center;padding:60px;color:#8e8e93">📭 Sin transacciones en este ciclo.</div>';return;}
+  if(!txs||txs.length===0){main.innerHTML='<div style="text-align:center;padding:60px;color:#8e8e93">📭 Sin transacciones.</div>';return;}
   var total=txs.reduce(function(s,t){return s+t.a;},0);
   var bycat={};txs.forEach(function(t){bycat[t.k]=(bycat[t.k]||0)+t.a;});
   var sorted=Object.keys(bycat).sort(function(a,b){return bycat[b]-bycat[a];});
   var byDay={};txs.forEach(function(t){byDay[t.d]=(byDay[t.d]||0)+t.a;});
   var days=Object.keys(byDay).sort();
-  if(curTab==='resumen') renderResumen(txs,total,bycat,sorted,byDay,days);
-  else if(curTab==='gastos') renderGastos(txs);
+  if(curTab==='resumen')renderResumen(txs,total,bycat,sorted,byDay,days);
+  else if(curTab==='gastos')renderGastos(txs);
   else renderStats(txs,total,bycat,sorted);
 }
 function renderResumen(txs,total,bycat,sorted,byDay,days){
   var kHTML=sorted.slice(0,4).map(function(k){var i=CATS[k]||{e:'',c:'#ccc'};return '<div class="kpi" style="--c:'+i.c+'"><div class="kpi-icon">'+i.e+'</div><div class="kpi-lbl">'+LABELS[k]+'</div><div class="kpi-val">'+fmtK(bycat[k])+'</div><div class="kpi-sub">'+pct(bycat[k],total)+' del total</div></div>';}).join('');
   document.getElementById('main').innerHTML=
-    '<div class="banner"><div class="banner-label">Total gastado este ciclo</div><div class="banner-total">'+fmt(total)+'</div><div class="banner-row"><div class="bstat"><div class="bstat-l">Transacciones</div><div class="bstat-v">'+txs.length+'</div></div><div class="bstat"><div class="bstat-l">Días activos</div><div class="bstat-v">'+days.length+'</div></div><div class="bstat"><div class="bstat-l">Promedio/día</div><div class="bstat-v">'+fmtK(Math.round(total/Math.max(days.length,1)))+'</div></div><div class="bstat"><div class="bstat-l">Mayor gasto</div><div class="bstat-v">'+(CATS[sorted[0]]?CATS[sorted[0]].e:'')+' '+LABELS[sorted[0]]+'</div></div></div></div>'+
+    '<div class="banner"><div class="banner-label">Total · 23 Jun → 20 Jul 2026</div><div class="banner-total">'+fmt(total)+'</div><div class="banner-row"><div class="bstat"><div class="bstat-l">Transacciones</div><div class="bstat-v">'+txs.length+'</div></div><div class="bstat"><div class="bstat-l">Días activos</div><div class="bstat-v">'+days.length+'</div></div><div class="bstat"><div class="bstat-l">Promedio/día</div><div class="bstat-v">'+fmtK(Math.round(total/Math.max(days.length,1)))+'</div></div><div class="bstat"><div class="bstat-l">Mayor gasto</div><div class="bstat-v">'+(CATS[sorted[0]]?CATS[sorted[0]].e:'')+' '+LABELS[sorted[0]]+'</div></div></div></div>'+
     '<div class="kpi-grid">'+kHTML+'</div>'+
-    '<div class="charts-row"><div class="card"><div class="card-title">Por categoría</div><div class="chart-wrap"><canvas id="dc"></canvas></div><div class="leg-grid" id="leg"></div></div><div class="card"><div class="card-title">Gasto diario</div><div class="chart-wrap"><canvas id="bc"></canvas></div><div class="bar-hint">👇 Clic en barra para ver detalle del día</div><div class="day-panel" id="dp"><div class="day-hdr"><span class="day-title" id="dpD"></span><span class="day-tot" id="dpT"></span></div><div id="dpI"></div></div></div></div>'+
+    '<div class="charts-row"><div class="card"><div class="card-title">Por categoría</div><div class="chart-wrap"><canvas id="dc"></canvas></div><div class="leg-grid" id="leg"></div></div><div class="card"><div class="card-title">Gasto diario</div><div class="chart-wrap"><canvas id="bc"></canvas></div><div class="bar-hint">👇 Clic en barra para ver detalle</div><div class="day-panel" id="dp"><div class="day-hdr"><span class="day-title" id="dpD"></span><span class="day-tot" id="dpT"></span></div><div id="dpI"></div></div></div></div>'+
     '<div class="ts">'+txs.length+' transacciones procesadas</div>';
   document.getElementById('leg').innerHTML=sorted.map(function(k){var i=CATS[k]||{e:'',c:'#ccc'};return '<div class="leg-row"><div class="leg-dot" style="background:'+i.c+'"></div><span class="leg-name">'+i.e+' '+LABELS[k]+'</span><span class="leg-val" style="color:'+i.c+'">'+fmtK(bycat[k])+'</span></div>';}).join('');
   setTimeout(function(){
@@ -224,18 +244,31 @@ function renderGastos(txs){
   document.getElementById('main').innerHTML='<div class="card">'+h+'</div><div class="ts">'+txs.length+' transacciones</div>';
 }
 function renderStats(txs,total,bycat,sorted){
-  var sh=sorted.map(function(k){
-    var i=CATS[k]||{e:'',c:'#ccc'},n=txs.filter(function(t){return t.k===k;}).length,p=bycat[k]/total;
-    return '<div class="stat-row"><div class="sdot" style="background:'+i.c+'"></div><div class="slabel">'+i.e+' '+LABELS[k]+'</div><div class="sbar"><div class="sbar-fill" style="width:'+Math.round(p*100)+'%;background:'+i.c+'"></div></div><div class="sright"><div class="samt">'+fmt(bycat[k])+'</div><div class="spct">'+pct(bycat[k],total)+' · '+n+' tx</div></div></div>';
-  }).join('');
+  var sh=sorted.map(function(k){var i=CATS[k]||{e:'',c:'#ccc'},n=txs.filter(function(t){return t.k===k;}).length,p=bycat[k]/total;return '<div class="stat-row"><div class="sdot" style="background:'+i.c+'"></div><div class="slabel">'+i.e+' '+LABELS[k]+'</div><div class="sbar"><div class="sbar-fill" style="width:'+Math.round(p*100)+'%;background:'+i.c+'"></div></div><div class="sright"><div class="samt">'+fmt(bycat[k])+'</div><div class="spct">'+pct(bycat[k],total)+' · '+n+' tx</div></div></div>';}).join('');
   var byM={};txs.forEach(function(t){byM[t.m]=(byM[t.m]||0)+t.a;});
   var topM=Object.keys(byM).sort(function(a,b){return byM[b]-byM[a];}).slice(0,10);
-  var mh=topM.map(function(m){
-    var k=txs.find(function(t){return t.m===m;}).k;
-    var i=CATS[k]||{e:'❓',c:'#ccc'};
-    return '<div class="stat-row"><div class="sdot" style="background:'+i.c+'"></div><div class="slabel">'+i.e+' '+m+'</div><div class="sright"><div class="samt">'+fmtK(byM[m])+'</div></div></div>';
-  }).join('');
+  var mh=topM.map(function(m){var k=txs.find(function(t){return t.m===m;}).k;var i=CATS[k]||{e:'❓',c:'#ccc'};return '<div class="stat-row"><div class="sdot" style="background:'+i.c+'"></div><div class="slabel">'+i.e+' '+m+'</div><div class="sright"><div class="samt">'+fmtK(byM[m])+'</div></div></div>';}).join('');
   document.getElementById('main').innerHTML='<div class="stats-grid"><div class="card"><div class="card-title">Por categoría</div>'+sh+'</div><div class="card"><div class="card-title">Top comercios</div>'+mh+'</div></div><div class="ts">'+txs.length+' transacciones analizadas</div>';
+}
+function renderNF(txs){
+  var today=new Date().toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
+  if(!txs||txs.length===0){document.getElementById('main').innerHTML='<div class="banner-nf" style="text-align:center;padding:40px 24px;"><div style="font-size:32px;margin-bottom:10px;">📭</div><div style="font-size:16px;font-weight:600;">Sin movimientos desde el 21 Jul</div><div style="font-size:12px;opacity:.7;margin-top:6px;">Hasta '+today+'</div></div>';return;}
+  var total=txs.reduce(function(s,t){return s+t.a;},0);
+  var byDay={};txs.forEach(function(t){byDay[t.d]=(byDay[t.d]||0)+t.a;});
+  var days=Object.keys(byDay).sort();
+  var bycat={};txs.forEach(function(t){bycat[t.k]=(bycat[t.k]||0)+t.a;});
+  var sorted=Object.keys(bycat).sort(function(a,b){return bycat[b]-bycat[a];});
+  var h='',lastD='';
+  txs.forEach(function(t){
+    if(t.d!==lastD){var dt=new Date(t.d+'T12:00:00');var dl=dt.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});h+='<div class="tx-date-hdr" style="display:flex;justify-content:space-between;"><span>'+dl.charAt(0).toUpperCase()+dl.slice(1)+'</span><span style="color:#b45309;font-weight:700;">'+fmt(byDay[t.d])+'</span></div>';lastD=t.d;}
+    var i=CATS[t.k]||{e:'❓',c:'#ccc'};
+    h+='<div class="tx-item"><div class="tx-icon" style="background:'+i.c+'22">'+i.e+'</div><div class="tx-info"><div class="tx-name">'+t.m+'</div><div class="tx-meta">'+LABELS[t.k]+'</div></div><div class="tx-amt">'+fmt(t.a)+'</div></div>';
+  });
+  var catSummary=sorted.map(function(k){var i=CATS[k]||{e:'',c:'#ccc'};return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;"><span style="font-size:15px;">'+i.e+'</span><span style="flex:1;font-size:12px;color:#3c3c43;">'+LABELS[k]+'</span><span style="font-size:12px;font-weight:700;color:'+i.c+'">'+fmtK(bycat[k])+'</span><span style="font-size:11px;color:#aaa;margin-left:4px;">'+pct(bycat[k],total)+'</span></div>';}).join('');
+  document.getElementById('main').innerHTML=
+    '<div class="banner-nf"><div class="banner-label">Movimientos NF · 21 Jul → '+today+'</div><div class="banner-total">'+fmt(total)+'</div><div class="banner-row"><div class="bstat"><div class="bstat-l">Transacciones</div><div class="bstat-v">'+txs.length+'</div></div><div class="bstat"><div class="bstat-l">Días activos</div><div class="bstat-v">'+days.length+'</div></div><div class="bstat"><div class="bstat-l">Promedio/día</div><div class="bstat-v">'+fmtK(Math.round(total/Math.max(days.length,1)))+'</div></div></div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;"><div class="card"><div class="card-title">Por categoría</div>'+catSummary+'</div><div class="card"><div class="card-title">Detalle de movimientos</div>'+h+'</div></div>'+
+    '<div class="ts">'+txs.length+' transacciones · período no facturado</div>';
 }
 loadData();
 </script>
