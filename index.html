@@ -24,7 +24,6 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .tabs{display:flex;background:white;border-bottom:1px solid #eaecf0;position:sticky;top:57px;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.05);}
 .tab{flex:1;text-align:center;padding:14px 6px;font-size:13px;font-weight:500;cursor:pointer;color:#9ca3af;border-bottom:2.5px solid transparent;transition:all .2s;letter-spacing:-.1px;}
 .tab.active{color:#0a2d6e;border-bottom-color:#0a2d6e;font-weight:600;}
-.tab.active.nf-tab{color:#b45309;border-bottom-color:#b45309;}
 .tab:hover:not(.active){color:#374151;background:#f9fafb;}
 
 /* ── Container & animations ── */
@@ -50,13 +49,6 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .bstat{flex:1;min-width:90px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;}
 .bstat-l{font-size:10px;opacity:.6;margin-bottom:4px;font-weight:500;letter-spacing:.4px;text-transform:uppercase;}
 .bstat-v{font-size:15px;font-weight:700;}
-
-/* ── Banner NF ── */
-.banner-nf{background:linear-gradient(135deg,#78350f 0%,#92400e 50%,#b45309 100%);color:white;border-radius:20px;padding:22px 24px;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(120,53,15,.25);}
-.banner-nf::before{content:'';position:absolute;top:-60px;right:-40px;width:240px;height:240px;background:rgba(255,255,255,.06);border-radius:50%;pointer-events:none;}
-
-/* ── NF grid ── */
-.nf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 
 /* ── Cat detail ── */
 .back-btn{display:inline-flex;align-items:center;gap:6px;background:white;border:1px solid #e5e7eb;border-radius:12px;padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;margin-bottom:16px;color:#374151;font-family:inherit;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06);}
@@ -103,7 +95,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .dcat{font-size:11px;color:#9ca3af;margin-top:1px;}
 .damt{font-size:13px;font-weight:700;flex-shrink:0;}
 
-/* ── Gastos / NF list ── */
+/* ── Gastos list ── */
 .tx-date-hdr{font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;padding:14px 0 6px;}
 .tx-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f9fafb;}
 .tx-item:last-child{border-bottom:none;}
@@ -125,27 +117,30 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
 .samt{font-size:13px;font-weight:700;}
 .spct{font-size:11px;color:#9ca3af;}
 
-.nf-total-pill{display:inline-block;background:rgba(255,255,255,.15);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-left:8px;}
 .ts{text-align:center;font-size:11px;color:#d1d5db;padding:12px;margin-top:4px;}
 
-@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.charts-row{grid-template-columns:1fr;}.stats-grid{grid-template-columns:1fr;}.nf-grid{grid-template-columns:1fr;}}
-@media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr;}.container{padding:16px 12px;}.banner-total{font-size:30px;}.nf-grid{grid-template-columns:1fr;}.banner,.banner-nf{border-radius:16px;}.card{border-radius:14px;}.kpi{border-radius:14px;}}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.charts-row{grid-template-columns:1fr;}.stats-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr;}.container{padding:16px 12px;}.banner-total{font-size:30px;}.banner{border-radius:16px;}.card{border-radius:14px;}.kpi{border-radius:14px;}}
 </style>
 </head>
 <body>
 
 <script>
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIIdp9gAmBMMGFqWURi-9dBR7DilmalfGMlMzd1UNrfpVIW0V-VxLVslDXkAUrAivX0w/exec';
-// ── Periodo fijo de revisión ──
-var PERIOD_START = '2026/06/23';
-var PERIOD_END   = '2026/07/20';
-// ── Periodo NF: 21 Jul en adelante ──
-var NF_START = '2026/07/21';
+// ── Periodo: 21 Jul en adelante (dinámico) ──
+var PERIOD_START = '2026/07/21';
+function todayStr(){
+  var d=new Date();
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+}
+function todayLabel(){
+  return new Date().toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
+}
 </script>
 
 <div class="navbar">
   <h1>&#128179; Gastos Tenpo</h1>
-  <span class="period-badge">23 Jun → 20 Jul 2026</span>
+  <span class="period-badge" id="periodBadge">21 Jul → hoy</span>
   <button class="btn" onclick="loadData()">&#8635; Actualizar</button>
   <div class="last-upd" id="lastUpd"></div>
 </div>
@@ -153,7 +148,6 @@ var NF_START = '2026/07/21';
   <div class="tab active" id="tab-resumen" onclick="switchTab('resumen')">Resumen</div>
   <div class="tab" id="tab-gastos" onclick="switchTab('gastos')">Gastos</div>
   <div class="tab" id="tab-stats" onclick="switchTab('stats')">Estadísticas</div>
-  <div class="tab nf-tab" id="tab-nf" onclick="switchTab('nf')">Movimientos NF</div>
 </div>
 
 <div class="container" id="main">
@@ -201,37 +195,29 @@ function cat(m){for(var i=0;i<RULES.length;i++){if(RULES[i][0].test(m))return RU
 function fmt(n){return'$'+Math.round(n).toLocaleString('es-CL');}
 function fmtK(n){if(n>=1e6)return'$'+(n/1e6).toFixed(1)+'M';if(n>=1e3)return'$'+Math.round(n/1e3)+'k';return fmt(n);}
 function pct(n,t){return(n/t*100).toFixed(1)+'%';}
-function todayStr(){
-  var d=new Date();
-  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
-}
 
 var curTab='resumen';
 var curTX=[];
-var nfTX=[];
-var nfLoaded=false;
 var dChart=null, bChart=null;
 
 window.switchTab=function(t){
   curTab=t;
-  ['resumen','gastos','stats','nf'].forEach(function(x){
+  ['resumen','gastos','stats'].forEach(function(x){
     var el=document.getElementById('tab-'+x);
     if(el) el.classList.toggle('active',x===t);
   });
-  if(t==='nf'){
-    if(!nfLoaded) loadNF();
-    else renderNF(nfTX);
-  } else {
-    renderContent(curTX);
-  }
+  renderContent(curTX);
 };
 
-// ── Carga periodo fijo (23 Jun → 20 Jul) ──────────────────────────────
+// ── Carga datos (21 Jul → hoy) ────────────────────────────────────────
 window.loadData=async function(){
+  var end=todayStr();
+  var lbl=todayLabel();
   document.getElementById('main').innerHTML=
-    '<div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando datos 23 Jun → 20 Jul...</p></div>';
+    '<div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando datos 21 Jul → '+lbl+'...</p></div>';
+  document.getElementById('periodBadge').textContent='21 Jul → '+lbl;
   try{
-    var url=SCRIPT_URL+'?start='+PERIOD_START+'&end='+PERIOD_END;
+    var url=SCRIPT_URL+'?start='+PERIOD_START+'&end='+end;
     var resp=await fetch(url);
     if(!resp.ok) throw new Error('HTTP '+resp.status);
     var data=await resp.json();
@@ -240,13 +226,9 @@ window.loadData=async function(){
     txs=txs.map(function(t){return{d:t.date,m:t.merchant,a:t.amount,k:cat(t.merchant)};});
     txs.sort(function(a,b){return b.d.localeCompare(a.d)||b.a-a.a;});
     curTX=txs;
-    // Si el tab activo es NF, no sobreescribir; sino renderizar
-    if(curTab!=='nf') renderContent(txs);
+    renderContent(txs);
     var now=new Date().toLocaleString('es-CL',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
     document.getElementById('lastUpd').textContent='Actualizado: '+now;
-    // Recargar NF también
-    nfLoaded=false;
-    if(curTab==='nf') loadNF();
   }catch(err){
     document.getElementById('main').innerHTML=
       '<div class="error-box"><h3>Error al cargar datos</h3><p>'+err.message+'</p>'+
@@ -254,35 +236,11 @@ window.loadData=async function(){
   }
 };
 
-// ── Carga NF (21 Jul → hoy) ───────────────────────────────────────────
-window.loadNF=async function(){
-  document.getElementById('main').innerHTML=
-    '<div class="loading"><div class="spinner"></div><p style="color:#6e6e73">Cargando movimientos NF...</p></div>';
-  try{
-    var end=todayStr();
-    var url=SCRIPT_URL+'?start='+NF_START+'&end='+end;
-    var resp=await fetch(url);
-    if(!resp.ok) throw new Error('HTTP '+resp.status);
-    var data=await resp.json();
-    if(!data.ok) throw new Error(data.error||'Error del servidor');
-    var txs=data.transactions||[];
-    txs=txs.map(function(t){return{d:t.date,m:t.merchant,a:t.amount,k:cat(t.merchant)};});
-    txs.sort(function(a,b){return b.d.localeCompare(a.d)||b.a-a.a;});
-    nfTX=txs;
-    nfLoaded=true;
-    renderNF(txs);
-  }catch(err){
-    document.getElementById('main').innerHTML=
-      '<div class="error-box"><h3>Error al cargar Movimientos NF</h3><p>'+err.message+'</p>'+
-      '<br><button class="btn" style="background:#c0392b;padding:8px 16px" onclick="loadNF()">Reintentar</button></div>';
-  }
-};
-
 // ── Render principal ───────────────────────────────────────────────────
 function renderContent(txs){
   var main=document.getElementById('main');
   if(!txs||txs.length===0){
-    main.innerHTML='<div style="text-align:center;padding:60px;color:#8e8e93">📭 Sin transacciones en este período.</div>';
+    main.innerHTML='<div style="text-align:center;padding:60px;color:#8e8e93">📭 Sin transacciones desde el 21 Jul.</div>';
     return;
   }
   var total=txs.reduce(function(s,t){return s+t.a;},0);
@@ -297,6 +255,7 @@ function renderContent(txs){
 }
 
 function renderResumen(txs,total,bycat,sorted,byDay,days){
+  var today=todayLabel();
   var kHTML=sorted.slice(0,4).map(function(k){
     var i=CATS[k]||{e:'',c:'#ccc'};
     return '<div class="kpi" style="--c:'+i.c+'">'+
@@ -309,7 +268,7 @@ function renderResumen(txs,total,bycat,sorted,byDay,days){
 
   document.getElementById('main').innerHTML=
     '<div class="banner">'+
-      '<div class="banner-label">Total · 23 Jun → 20 Jul 2026</div>'+
+      '<div class="banner-label">Total · 21 Jul → '+today+'</div>'+
       '<div class="banner-total">'+fmt(total)+'</div>'+
       '<div class="banner-row">'+
         '<div class="bstat"><div class="bstat-l">Transacciones</div><div class="bstat-v">'+txs.length+'</div></div>'+
@@ -399,7 +358,7 @@ function renderCatDetail(k,txs){
       '<div class="tx-amt">'+fmt(t.a)+'</div></div>';
   });
   document.getElementById('main').innerHTML=
-    '<button class="back-btn" onclick="switchTab(\'resumen\')"><← Volver al Resumen</button>'+
+    '<button class="back-btn" onclick="switchTab(\'resumen\')">← Volver al Resumen</button>'+
     '<div class="cat-detail-banner" style="background:linear-gradient(135deg,'+i.c+'cc,'+i.c+');">'+
       '<div class="banner-label">'+i.e+' '+LABELS[k]+'</div>'+
       '<div class="banner-total">'+fmt(total)+'</div>'+
@@ -458,71 +417,6 @@ function renderStats(txs,total,bycat,sorted){
       '<div class="card"><div class="card-title">Top comercios</div>'+mh+'</div>'+
     '</div>'+
     '<div class="ts">'+txs.length+' transacciones analizadas</div>';
-}
-
-// ── Render Movimientos NF ─────────────────────────────────────────────
-function renderNF(txs){
-  var today=new Date().toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
-  if(!txs||txs.length===0){
-    document.getElementById('main').innerHTML=
-      '<div class="banner-nf" style="text-align:center;padding:40px 24px;">'+
-        '<div style="font-size:32px;margin-bottom:10px;">📭</div>'+
-        '<div style="font-size:16px;font-weight:600;">Sin movimientos desde el 21 Jul</div>'+
-        '<div style="font-size:12px;opacity:.7;margin-top:6px;">Hasta '+today+'</div>'+
-      '</div>';
-    return;
-  }
-  var total=txs.reduce(function(s,t){return s+t.a;},0);
-  var byDay={};txs.forEach(function(t){byDay[t.d]=(byDay[t.d]||0)+t.a;});
-  var days=Object.keys(byDay).sort();
-  var bycat={};txs.forEach(function(t){bycat[t.k]=(bycat[t.k]||0)+t.a;});
-  var sorted=Object.keys(bycat).sort(function(a,b){return bycat[b]-bycat[a];});
-
-  var h='', lastD='';
-  txs.forEach(function(t){
-    if(t.d!==lastD){
-      var dt=new Date(t.d+'T12:00:00');
-      var dl=dt.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
-      var dayTotal=byDay[t.d];
-      h+='<div class="tx-date-hdr" style="display:flex;justify-content:space-between;align-items:center;">'+
-        '<span>'+dl.charAt(0).toUpperCase()+dl.slice(1)+'</span>'+
-        '<span style="color:#b45309;font-weight:700;">'+fmt(dayTotal)+'</span>'+
-        '</div>';
-      lastD=t.d;
-    }
-    var i=CATS[t.k]||{e:'❓',c:'#ccc'};
-    h+='<div class="tx-item">'+
-      '<div class="tx-icon" style="background:'+i.c+'22">'+i.e+'</div>'+
-      '<div class="tx-info"><div class="tx-name">'+t.m+'</div><div class="tx-meta">'+LABELS[t.k]+'</div></div>'+
-      '<div class="tx-amt">'+fmt(t.a)+'</div></div>';
-  });
-
-  // Resumen por categoría compacto
-  var catSummary=sorted.map(function(k){
-    var i=CATS[k]||{e:'',c:'#ccc'};
-    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;">'+
-      '<span style="font-size:15px;">'+i.e+'</span>'+
-      '<span style="flex:1;font-size:12px;color:#3c3c43;">'+LABELS[k]+'</span>'+
-      '<span style="font-size:12px;font-weight:700;color:'+i.c+'">'+fmtK(bycat[k])+'</span>'+
-      '<span style="font-size:11px;color:#aaa;margin-left:4px;">'+pct(bycat[k],total)+'</span>'+
-      '</div>';
-  }).join('');
-
-  document.getElementById('main').innerHTML=
-    '<div class="banner-nf">'+
-      '<div class="banner-label">Movimientos NF · 21 Jul → '+today+'</div>'+
-      '<div class="banner-total">'+fmt(total)+'</div>'+
-      '<div class="banner-row">'+
-        '<div class="bstat"><div class="bstat-l">Transacciones</div><div class="bstat-v">'+txs.length+'</div></div>'+
-        '<div class="bstat"><div class="bstat-l">Días activos</div><div class="bstat-v">'+days.length+'</div></div>'+
-        '<div class="bstat"><div class="bstat-l">Promedio/día</div><div class="bstat-v">'+fmtK(Math.round(total/Math.max(days.length,1)))+'</div></div>'+
-      '</div>'+
-    '</div>'+
-    '<div class="nf-grid">'+
-      '<div class="card"><div class="card-title">Por categoría</div>'+catSummary+'</div>'+
-      '<div class="card"><div class="card-title">Detalle de movimientos</div>'+h+'</div>'+
-    '</div>'+
-    '<div class="ts">'+txs.length+' transacciones · período no facturado</div>';
 }
 
 loadData();
